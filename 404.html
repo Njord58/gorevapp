@@ -6,6 +6,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
     <title>Hafta9App</title>
     <link rel="manifest" href="manifest.json" />
+    <script>
+      if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => navigator.serviceWorker.register("sw.js"));
+    }
+    </script>
     <meta name="theme-color" content="#1F4E79" />
     <meta name="description" content="Görevlerini ekle, tamamla ve takip et" />
     <link rel="apple-touch-icon" href="icon-192.png" />
