@@ -5,11 +5,8 @@ import { bugun } from "../utils/yardimci";
 // ORTAK VERİ: görevler ve ayarlar tek yerde durur, tüm ekranlar buradan okur.
 // Böylece Görevler, Takvim ve Detay ekranı aynı veriyi görür.
 
-const ORNEK_GOREVLER = [
-  { id: "1", baslik: "React Native kurulumunu yap", tamamlandi: true, tarih: "2026-09-29" },
-  { id: "2", baslik: "Flexbox alıştırmasını bitir", tamamlandi: false, tarih: "2026-10-20" },
-  { id: "3", baslik: "Proje ekran taslaklarını çiz", tamamlandi: false, tarih: "2026-11-17" },
-];
+// İlk açılışta liste boş başlar. Eski sürümlerde kalmış örnek kayıtlar (id 1-3) yüklenirken ayıklanır.
+const ESKI_ORNEK_IDLER = ["1", "2", "3"];
 
 // İki renk paleti: açık ve koyu tema.
 const ACIK = {
@@ -26,10 +23,11 @@ const AppContext = createContext(null);
 export const useApp = () => useContext(AppContext);
 
 export function AppProvider({ children }) {
-  const [gorevler, setGorevler] = useState(ORNEK_GOREVLER);
+  const [gorevler, setGorevler] = useState([]);
   const [koyuMod, setKoyuMod] = useState(false);
   const [hatirlatici, setHatirlatici] = useState(true);
   const [yuklendi, setYuklendi] = useState(false);
+  const [silinen, setSilinen] = useState(null); // son silinen görev: geri alma için
 
   // 1) Uygulama açılınca kayıtlı veriyi oku.
   useEffect(() => {
@@ -38,36 +36,56 @@ export function AppProvider({ children }) {
         const kayit = await AsyncStorage.getItem(KAYIT_ANAHTARI);
         if (kayit) {
           const v = JSON.parse(kayit);
-          if (Array.isArray(v.gorevler)) setGorevler(v.gorevler);
+          if (Array.isArray(v.gorevler)) setGorevler(v.gorevler.filter((g) => !ESKI_ORNEK_IDLER.includes(g.id)));
           if (typeof v.koyuMod === "boolean") setKoyuMod(v.koyuMod);
           if (typeof v.hatirlatici === "boolean") setHatirlatici(v.hatirlatici);
         }
       } catch (e) {
-        // okunamazsa örnek verilerle devam ederiz
+        // okunamazsa boş listeyle devam ederiz
       }
       setYuklendi(true);
     })();
   }, []);
 
-  // 2) Veri değişince kaydet. (Okuma bitmeden kaydetmeyiz, yoksa kayıt örnek verinin altında ezilir.)
+  // 2) Veri değişince kaydet. (Okuma bitmeden kaydetmeyiz, yoksa kayıt boş listeyle ezilir.)
   useEffect(() => {
     if (!yuklendi) return;
     AsyncStorage.setItem(KAYIT_ANAHTARI, JSON.stringify({ gorevler, koyuMod, hatirlatici })).catch(() => {});
   }, [gorevler, koyuMod, hatirlatici, yuklendi]);
 
-  const ekle = (baslik, tarih = bugun()) => {
+  const ekle = (baslik, tarih = null) => {
     const temiz = baslik.trim();
     if (!temiz) return;
     setGorevler((onceki) => [{ id: Date.now().toString(), baslik: temiz, tamamlandi: false, tarih }, ...onceki]);
   };
   const durumDegistir = (id) =>
     setGorevler((onceki) => onceki.map((g) => (g.id === id ? { ...g, tamamlandi: !g.tamamlandi } : g)));
-  const sil = (id) => setGorevler((onceki) => onceki.filter((g) => g.id !== id));
+  // Silinen görev hemen yok olmaz: 5 saniye boyunca "Geri al" ile döndürülebilir.
+  const sil = (id) => {
+    const sira = gorevler.findIndex((g) => g.id === id);
+    if (sira < 0) return;
+    setSilinen({ gorev: gorevler[sira], sira });
+    setGorevler((onceki) => onceki.filter((g) => g.id !== id));
+  };
+  const geriAl = () => {
+    if (!silinen) return;
+    setGorevler((onceki) => {
+      const kopya = [...onceki];
+      kopya.splice(Math.min(silinen.sira, kopya.length), 0, silinen.gorev);
+      return kopya;
+    });
+    setSilinen(null);
+  };
+  useEffect(() => {
+    if (!silinen) return;
+    const zamanlayici = setTimeout(() => setSilinen(null), 5000);
+    return () => clearTimeout(zamanlayici);
+  }, [silinen]);
 
   if (!yuklendi) return null; // kayıt okunana kadar boş bekle (tema yanıp sönmesin)
 
   const deger = {
-    gorevler, ekle, durumDegistir, sil,
+    gorevler, ekle, durumDegistir, sil, silinen, geriAl,
     koyuMod, setKoyuMod, hatirlatici, setHatirlatici,
     renk: koyuMod ? KOYU : ACIK,
   };

@@ -1,6 +1,7 @@
 import { Tabs } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useApp } from "../../context/AppContext";
+import Logo from "../../components/Logo";
 
 // SEKME DÜZENİ: (tabs) klasöründeki her dosya bir sekme olur.
 export default function TabsLayout() {
@@ -13,23 +14,26 @@ export default function TabsLayout() {
         tabBarStyle: { backgroundColor: renk.kart, borderTopColor: renk.cizgi },
         headerStyle: { backgroundColor: renk.kart },
         headerTintColor: renk.yazi,
+        headerLeft: () => <Logo />,
         sceneStyle: { backgroundColor: renk.zemin },
       }}
     >
       <Tabs.Screen
         name="index"
         options={{
-          title: "Görevler",
-          tabBarIcon: ({ color, size }) => <Ionicons name="checkbox-outline" color={color} size={size} />,
-        }}
-      />
-      <Tabs.Screen
-        name="takvim"
-        options={{
           title: "Takvim",
           tabBarIcon: ({ color, size }) => <Ionicons name="calendar-outline" color={color} size={size} />,
         }}
       />
+      <Tabs.Screen
+        name="gorevler"
+        options={{
+          title: "Görevler",
+          tabBarIcon: ({ color, size }) => <Ionicons name="checkbox-outline" color={color} size={size} />,
+        }}
+      />
+      {/* Eski /takvim adresi sekme olarak görünmez, sadece ana sayfaya yönlendirir */}
+      <Tabs.Screen name="takvim" options={{ href: null }} />
       <Tabs.Screen
         name="ayarlar"
         options={{

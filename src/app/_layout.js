@@ -1,4 +1,7 @@
+import { View } from "react-native";
 import { Stack } from "expo-router";
+import Logo from "../components/Logo";
+import SilmeBildirimi from "../components/SilmeBildirimi";
 import { AppProvider, useApp } from "../context/AppContext";
 
 // Yığın (Stack), temayı AppProvider'ın içinden okuyabilsin diye ayrı bir bileşen.
@@ -15,7 +18,7 @@ function Yigin() {
       {/* (tabs) grubu kendi başlığını gösterecek, Stack başlığını gizle */}
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
       {/* Detay ekranı sekmelerin ÜSTÜNE açılır, geri butonu otomatik gelir */}
-      <Stack.Screen name="gorev/[id]" options={{ title: "Görev Detayı" }} />
+      <Stack.Screen name="gorev/[id]" options={{ title: "Görev Detayı", headerRight: () => <Logo /> }} />
     </Stack>
   );
 }
@@ -23,7 +26,10 @@ function Yigin() {
 export default function RootLayout() {
   return (
     <AppProvider>
-      <Yigin />
+      <View style={{ flex: 1 }}>
+        <Yigin />
+        <SilmeBildirimi />
+      </View>
     </AppProvider>
   );
 }

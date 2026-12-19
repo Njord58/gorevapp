@@ -1,6 +1,7 @@
 import { View, Text, Pressable, StyleSheet } from "react-native";
 import { useLocalSearchParams, useRouter, Stack } from "expo-router";
 import { useApp } from "../../context/AppContext";
+import { tarihOku } from "../../utils/yardimci";
 
 // Dosya adı [id].js → "/gorev/1", "/gorev/42" gibi her adres bu ekranı açar.
 export default function GorevDetay() {
@@ -30,7 +31,7 @@ export default function GorevDetay() {
         </Text>
 
         <Text style={[styles.etiket, { color: renk.soluk }]}>TARİH</Text>
-        <Text style={[styles.deger, { color: renk.yazi }]}>{tarihMetni}</Text>
+        <Text style={[styles.deger, { color: renk.yazi }]}>{tarihOku(tarihMetni)}</Text>
       </View>
 
       {canli ? (
