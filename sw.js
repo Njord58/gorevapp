@@ -1,5 +1,5 @@
 // Çevrimdışı çalışma: önce ağdan dener, olmazsa önbellekten verir.
-const ONBELLEK = "gorevapp-v2";
+const ONBELLEK = "gorevapp-v3";
 const BASLANGIC = ["./", "index.html", "manifest.json", "icon-192.png"];
 
 self.addEventListener("install", (e) => {
