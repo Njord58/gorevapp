@@ -118,13 +118,13 @@ export default function Takvim() {
         {satirlar.map((satir, si) => (
           <View key={si} style={styles.hafta}>
             {satir.map((g, gi) => {
-              if (g === null) return <View key={gi} style={styles.hucre} />;
+              if (g === null) return <View key={gi} style={genis ? styles.hucreGenis : styles.hucre} />;
               const tarih = gunTarihi(g);
               const buGunGorevleri = gorevler.filter((x) => x.tarih === tarih);
               const hepsiBitti = buGunGorevleri.length > 0 && buGunGorevleri.every((x) => x.tamamlandi);
               const seciliMi = tarih === secili;
               return (
-                <Pressable key={gi} style={styles.hucre} onPress={() => { setSecili(tarih); setPanelAcik(true); }}>
+                <Pressable key={gi} style={genis ? styles.hucreGenis : styles.hucre} onPress={() => { setSecili(tarih); setPanelAcik(true); }}>
                   <View
                     style={[
                       styles.gun,
@@ -188,9 +188,9 @@ export default function Takvim() {
 const styles = StyleSheet.create({
   ekran: { padding: 16, paddingBottom: 32 },
   kart: { borderRadius: 16, padding: 12 },
-  kartGenis: { flex: 1, maxWidth: 560 },
-  yanYana: { flexDirection: "row", gap: 24, alignItems: "flex-start" },
-  sagPanel: { flex: 1, minWidth: 320 },
+  kartGenis: { flex: 1, maxWidth: 1100, padding: 20 },
+  yanYana: { flexDirection: "row", gap: 24, alignItems: "flex-start", justifyContent: "center" },
+  sagPanel: { width: 340, flexShrink: 0 },
   alt: { position: "absolute", left: 0, right: 0, bottom: 0, maxHeight: "60%", borderTopLeftRadius: 20, borderTopRightRadius: 20, overflow: "hidden", shadowColor: "#000", shadowOpacity: 0.25, shadowRadius: 12, elevation: 12 },
   baslikSatiri: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 8, paddingHorizontal: 8 },
   ok: { fontSize: 32, paddingHorizontal: 8 },
@@ -198,12 +198,13 @@ const styles = StyleSheet.create({
   hafta: { flexDirection: "row" },
   gunAdi: { width: "14.2857%", textAlign: "center", fontSize: 13, fontWeight: "600", paddingVertical: 6 },
   hucre: { width: "14.2857%", aspectRatio: 1, padding: 2 },
+  hucreGenis: { width: "14.2857%", height: 88, padding: 3 }, // geniş ekranda hücreler kare değil, sabit yükseklikte
   gun: { flex: 1, borderRadius: 10, alignItems: "center", justifyContent: "center" },
   nokta: { width: 6, height: 6, borderRadius: 3, marginTop: 3 },
   bugunButon: { alignSelf: "center", paddingVertical: 8, marginTop: 4 },
   secimBaslik: { fontSize: 18, fontWeight: "bold", marginTop: 12, marginBottom: 10 },
   ekleSatiri: { flexDirection: "row", gap: 8, marginBottom: 12 },
-  input: { flex: 1, borderRadius: 12, borderWidth: 1, paddingHorizontal: 14, fontSize: 16, height: 50 },
+  input: { flex: 1, minWidth: 0, borderRadius: 12, borderWidth: 1, paddingHorizontal: 14, fontSize: 16, height: 50 },
   ekleButon: { borderRadius: 12, paddingHorizontal: 20, justifyContent: "center" },
   ekleYazi: { color: "white", fontWeight: "bold", fontSize: 16 },
   liste: { borderRadius: 12, overflow: "hidden" },
