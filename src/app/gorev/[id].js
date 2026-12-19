@@ -1,49 +1,61 @@
 import { View, Text, Pressable, StyleSheet } from "react-native";
 import { useLocalSearchParams, useRouter, Stack } from "expo-router";
+import { useApp } from "../../context/AppContext";
 
 // Dosya adı [id].js → "/gorev/1", "/gorev/42" gibi her adres bu ekranı açar.
 export default function GorevDetay() {
   const { id, baslik, tamamlandi, tarih } = useLocalSearchParams();
   const router = useRouter();
-  const bittiMi = tamamlandi === "evet"; // string → boolean
+  const { gorevler, durumDegistir, renk } = useApp();
+
+  // Görev ortak veride varsa canlı halini göster (değişiklikler listeye yansır).
+  // Yoksa (örneğin silinmişse ya da link ile gelindiyse) adres parametrelerini kullan.
+  const canli = gorevler.find((g) => g.id === id);
+  const baslikMetni = canli ? canli.baslik : baslik;
+  const tarihMetni = canli ? canli.tarih : tarih;
+  const bittiMi = canli ? canli.tamamlandi : tamamlandi === "evet";
 
   return (
-    <View style={styles.ekran}>
+    <View style={[styles.ekran, { backgroundColor: renk.zemin }]}>
       {/* Başlığı ekranın içinden de değiştirebiliriz */}
       <Stack.Screen options={{ title: `Görev #${id}` }} />
 
-      <View style={styles.kart}>
-        <Text style={styles.etiket}>GÖREV</Text>
-        <Text style={styles.baslik}>{baslik}</Text>
+      <View style={[styles.kart, { backgroundColor: renk.kart }]}>
+        <Text style={[styles.etiket, { color: renk.soluk }]}>GÖREV</Text>
+        <Text style={[styles.baslik, { color: renk.vurgu2 }]}>{baslikMetni}</Text>
 
-        <Text style={styles.etiket}>DURUM</Text>
-        <Text style={[styles.durum, { color: bittiMi ? "#2E7D32" : "#E67E22" }]}>
+        <Text style={[styles.etiket, { color: renk.soluk }]}>DURUM</Text>
+        <Text style={[styles.durum, { color: bittiMi ? renk.basari : renk.uyari }]}>
           {bittiMi ? "✅ Tamamlandı" : "⏳ Devam ediyor"}
         </Text>
 
-        <Text style={styles.etiket}>EKLENME TARİHİ</Text>
-        <Text style={styles.deger}>{tarih}</Text>
+        <Text style={[styles.etiket, { color: renk.soluk }]}>TARİH</Text>
+        <Text style={[styles.deger, { color: renk.yazi }]}>{tarihMetni}</Text>
       </View>
 
-      <Text style={styles.not}>
-        Not: Bu ekranda yaptığın bir değişiklik listeye yansımaz. Neden? (İpucu: 11. hafta)
-      </Text>
+      {canli ? (
+        <Pressable style={[styles.buton, { backgroundColor: renk.vurgu2 }]} onPress={() => durumDegistir(id)}>
+          <Text style={styles.butonYazi}>{bittiMi ? "Tekrar aç" : "Tamamlandı olarak işaretle"}</Text>
+        </Pressable>
+      ) : (
+        <Text style={[styles.not, { color: renk.soluk }]}>Bu görev listede bulunamadı, bilgiler adresten okundu.</Text>
+      )}
 
-      <Pressable style={styles.buton} onPress={() => router.back()}>
-        <Text style={styles.butonYazi}>← Listeye dön</Text>
+      <Pressable style={[styles.buton, { backgroundColor: renk.vurgu }]} onPress={() => router.back()}>
+        <Text style={styles.butonYazi}>← Geri dön</Text>
       </Pressable>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  ekran: { flex: 1, padding: 20, backgroundColor: "#F4F7FB" },
-  kart: { backgroundColor: "white", borderRadius: 16, padding: 20 },
-  etiket: { fontSize: 12, color: "#888", fontWeight: "bold", marginTop: 14, letterSpacing: 1 },
-  baslik: { fontSize: 22, fontWeight: "bold", color: "#1F4E79", marginTop: 4 },
+  ekran: { flex: 1, padding: 20 },
+  kart: { borderRadius: 16, padding: 20 },
+  etiket: { fontSize: 12, fontWeight: "bold", marginTop: 14, letterSpacing: 1 },
+  baslik: { fontSize: 22, fontWeight: "bold", marginTop: 4 },
   durum: { fontSize: 17, marginTop: 4, fontWeight: "600" },
   deger: { fontSize: 17, marginTop: 4 },
-  not: { marginTop: 20, color: "#777", fontStyle: "italic" },
-  buton: { marginTop: 24, backgroundColor: "#1F4E79", padding: 16, borderRadius: 12, alignItems: "center" },
+  not: { marginTop: 20, fontStyle: "italic" },
+  buton: { marginTop: 16, padding: 16, borderRadius: 12, alignItems: "center" },
   butonYazi: { color: "white", fontSize: 16, fontWeight: "bold" },
 });
